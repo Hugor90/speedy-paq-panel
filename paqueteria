@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Speedy PAQ - Panel Administrativo</title>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #fafafa;
+      --bg-secondary: #f8f9fa;
+      --text-primary: #333;
+      --text-secondary: #666;
+      --card-bg: #ffffff;
+      --border-color: #eee;
+      --sidebar-bg: #111;
+      --sidebar-text: #fff;
+      --navbar-gradient: linear-gradient(135deg, #D32F2F, #B71C1C);
+      --btn-primary: #D32F2F;
+      --btn-hover: #b71c1c;
+      --accent: #FFD600;
+      --separator: #eee;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    }
+    .dark-mode {
+      --bg-primary: #121212;
+      --bg-secondary: #1e1e1e;
+      --text-primary: #e0e0e0;
+      --text-secondary: #aaa;
+      --card-bg: #1f1f1f;
+      --border-color: #333;
+      --sidebar-bg: #000;
+      --sidebar-text: #ccc;
+      --navbar-gradient: linear-gradient(135deg, #B71C1C, #7f0000);
+      --btn-primary: #D32F2F;
+      --btn-hover: #f44336;
+      --accent: #FFD600;
+      --separator: #333;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      margin: 0;
+      padding-top: 60px;
+      transition: background-color 0.3s ease;
+      overflow-x: hidden;
+    }
+    .navbar {
+      background: var(--navbar-gradient);
+      color: white;
+      box-shadow: var(--shadow);
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1030;
+    }
+    .navbar-brand {
+      font-size: 1.4em;
+      font-weight: 700;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .navbar-brand i {
+      background: var(--accent);
+      color: #000;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+    .navbar-info {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .user-info, .datetime-info {
+      color: var(--accent);
+      font-weight: 500;
+      font-size: 0.95em;
+    }
+    .datetime-info {
+      text-align: right;
+    }
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      width: 260px;
+      height: calc(100vh - 60px);
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      padding: 2rem 1rem;
+      overflow-y: auto;
+      transition: transform 0.3s ease;
+      z-index: 1020;
+      border-right: 1px solid var(--border-color);
+    }
+    .sidebar h5 {
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 1.8rem;
+      font-size: 1.1em;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .sidebar a {
+      color: var(--sidebar-text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      margin-bottom: 0.5rem;
+      transition: all 0.3s ease;
+      font-size: 0.95em;
+    }
+    .sidebar a:hover,
+    .sidebar a.active {
+      background: var(--btn-primary);
+      color: white;
+      transform: translateX(4px);
+    }
+    .sidebar a i {
+      width: 28px;
+      text-align: center;
+      color: var(--accent);
+    }
+    .main-content {
+      margin-left: 260px;
+      padding: 2rem;
+      min-height: 100vh;
+    }
+    .section {
+      display: none;
+    }
+    .section.active {
+      display: block;
+      animation: fadeIn 0.4s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card {
+      border: none;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      background: var(--card-bg);
+      padding: 1.8rem;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border-color);
+    }
+    .form-label {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-size: 0.95em;
+    }
+    .form-control, .form-select {
+      border: 1px solid var(--border-color);
+      border-radius: 10px !important;
+      padding: 0.6rem 0.8rem;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      transition: all 0.3s ease;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--btn-primary);
+      box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.1);
+    }
+    .btn-custom {
+      border-radius: 10px;
+      padding: 0.5rem 1.2rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 0.9em;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-primary {
+      background: var(--btn-primary);
+      border: none;
+    }
+    .btn-primary:hover {
+      background: var(--btn-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(211, 47, 47, 0.3);
+    }
+    .btn-success {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      font-weight: 700;
+    }
+    .btn-success:hover {
+      background: #ffca00;
+      transform: translateY(-2px);
+    }
+    .btn-secondary {
+      background: #333;
+      color: white;
+      border: none;
+    }
+    .btn-secondary:hover {
+      background: #000;
+    }
+    .btn-print {
+      background: #198754;
+      color: white;
+      border: none;
+    }
+    .btn-print:hover {
+      background: #157347;
+    }
+    h4 {
+      color: var(--btn-primary);
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h4 i {
+      background: var(--accent);
+      color: #000;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+    }
+    hr.separator {
+      border-top: 1px solid var(--separator);
+      margin: 1.5rem 0;
+    }
+    .table thead {
+      background: var(--btn-primary);
+      color: white;
+    }
+    .table thead th {
+      color: white;
+      font-weight: 600;
+    }
+    .table-hover tbody tr:hover {
+      background-color: #fff3e0 !important;
+    }
+    .map-container {
+      height: 300px;
+      border-radius: 12px;
+      background: #eee;
+      margin: 1rem 0;
+      border: 1px solid var(--border-color);
+    }
+    .editable {
+      cursor: pointer;
+      border-bottom: 2px dashed var(--btn-primary);
+      padding: 0 2px;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+    }
+    .editable:hover {
+      background: #fff3e0;
+      color: var(--btn-primary);
+    }
+    .filter-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 992px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .main-content {
+        margin-left: 0;
+        padding: 1.5rem;
+      }
+    }
+    /* Estilos para múltiples destinos */
+    .destinatario-item {
+      position: relative;
+      border-left: 4px solid var(--btn-primary);
+    }
+    .btn-remove-dest {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--btn-primary);
+      color: white;
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 0.8em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    /* Clientes Frecuentes */
+    .cliente-item {
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--bg-secondary);
+      border-left: 4px solid var(--btn-primary);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cliente-info {
+      font-size: 0.95em;
+    }
+    .cliente-nombre {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .cliente-direccion {
+      color: var(--text-secondary);
+      font-size: 0.9em;
+    }
+    .btn-accion {
+      font-size: 0.85em;
+      padding: 4px 8px;
+    }
+    /* Botón de modo oscuro */
+    .btn-dark-mode {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1030;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--btn-primary);
+      color: white;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      font-size: 1.2em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .btn-dark-mode:hover {
+      transform: scale(1.1);
+    }
+    /* Login Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 9999;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal.active {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal active">
+    <div class="card" style="width: 400px; padding: 2rem;">
+      <h4><i class="fas fa-lock"></i> Acceso Seguro</h4>
+      <p class="text-muted">Inicia sesión para acceder al panel</p>
+      <div class="mb-3">
+        <input type="email" id="loginEmail" class="form-control" placeholder="Tu correo">
+      </div>
+      <div class="mb-3">
+        <input type="password" id="loginPassword" class="form-control" placeholder="Contraseña">
+      </div>
+      <button class="btn btn-primary w-100" onclick="login()">Iniciar Sesión</button>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <i class="fas fa-box"></i>
+      <span>Speedy PAQ</span>
+    </div>
+    <div class="navbar-info">
+      <div class="user-info">Panel Admin</div>
+      <div class="datetime-info">
+        <div id="fecha-actual">Cargando...</div>
+        <div id="hora-actual">Cargando...</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h5><i class="fas fa-tachometer-alt"></i> Panel</h5>
+    <a href="#" data-section="cargar-envio" class="active" data-shortcut="1"><i class="fas fa-box-open"></i> Cargar Envío</a>
+    <a href="#" data-section="envio-paradas" data-shortcut="2"><i class="fas fa-route"></i> Envío con Paradas</a>
+    <a href="#" data-section="envios-hoy" data-shortcut="3"><i class="fas fa-truck"></i> Envíos del Día</a>
+    <a href="#" data-section="historial" data-shortcut="4"><i class="fas fa-history"></i> Historial</a>
+    <a href="#" data-section="clientes-frecuentes" data-shortcut="7"><i class="fas fa-users"></i> Clientes Frecuentes</a>
+    <a href="#" data-section="configuracion"><i class="fas fa-cog"></i> Configuración</a>
+    <a href="#" data-section="envios-interior" data-shortcut="8"><i class="fas fa-truck-moving"></i> Envíos al Interior</a>
+    <a href="#" onclick="logout()" style="margin-top: 2rem;"><i class="fas fa-sign-out-alt"></i> Cerrar sesión</a>
+  </div>
+
+  <!-- Contenido Principal -->
+  <div class="main-content">
+
+    <!-- Cargar Envío -->
+    <div id="cargar-envio" class="section active">
+      <div class="card">
+        <h4><i class="fas fa-box-open"></i> Nuevo Envío</h4>
+        <div class="bg-light p-3 rounded mb-4">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Destinatario</label>
+              <input type="text" id="nombreCliente" class="form-control" placeholder="Nombre completo">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">WhatsApp</label>
+              <input type="text" id="telefonoCliente" class="form-control" placeholder="Ej: 2966 123456">
+            </div>
+          </div>
+          <hr class="separator">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Remitente</label>
+              <input type="text" id="remitente" class="form-control" placeholder="Nombre del remitente">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Teléfono Remitente</label>
+              <input type="text" id="numeroRemitente" class="form-control" placeholder="Ej: 2966 789012">
+            </div>
+          </div>
+          <hr class="separator">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Dirección de Retiro</label>
+              <input type="text" id="direccionRetiro" class="form-control" placeholder="Ej: Av. Roca 1234">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Dirección de Entrega</label>
+              <input type="text" id="direccionEntrega" class="form-control" placeholder="Ej: Calle Malvinas 567">
+            </div>
+          </div>
+          <hr class="separator">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Repartidor</label>
+              <input type="text" id="repartidor" class="form-control" placeholder="Nombre del repartidor">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Costo Adicional ($)</label>
+              <input type="number" id="costoServicio" class="form-control" placeholder="0">
+            </div>
+          </div>
+          <div class="mt-3">
+            <label class="form-label">Descripción del Paquete</label>
+            <input type="text" id="descripcionPaquete" class="form-control" placeholder="Ej: Caja mediana, documentos">
+          </div>
+        </div>
+        <div class="d-flex align-items-center justify-content-between">
+          <button class="btn btn-primary btn-custom" onclick="calcularEnvio()">
+            <i class="fas fa-route"></i> Calcular Ruta y Precio
+          </button>
+          <div id="precio-envio" class="fs-5 fw-bold text-danger"></div>
+        </div>
+        <div id="map" class="map-container" style="display: none;"></div>
+        <div class="mt-4">
+          <button class="btn btn-success btn-custom w-100" onclick="guardarEnvio()">
+            <i class="fas fa-save"></i> Guardar Envío y Generar Remito
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Envío con Paradas -->
+    <div id="envio-paradas" class="section">
+      <div class="card">
+        <h4><i class="fas fa-route"></i> Envío con Paradas</h4>
+        <p class="text-muted">Crea rutas con hasta 5 paradas. El sistema calcula distancia, tiempo y precio total.</p>
+        <div class="bg-light p-3 rounded mb-4">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Remitente</label>
+              <input type="text" id="remitenteMulti" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Teléfono Remitente</label>
+              <input type="text" id="numeroRemitenteMulti" class="form-control">
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-12">
+              <label class="form-label">Dirección de Retiro</label>
+              <input type="text" id="direccionRetiroMulti" class="form-control">
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Repartidor Asignado</label>
+              <input type="text" id="repartidorMulti" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Costo Adicional ($)</label>
+              <input type="number" id="costoServicioMulti" class="form-control" value="0">
+            </div>
+          </div>
+          <hr class="separator">
+          <div id="destinatarios-container">
+            <div class="destinatario-item mb-3 p-3 border rounded bg-white" data-index="0">
+              <button class="btn-remove-dest" onclick="eliminarDestinatario(this)">&times;</button>
+              <h6 class="text-danger">Destinatario 1</h6>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <input type="text" class="form-control nombre-dest" placeholder="Nombre">
+                </div>
+                <div class="col-md-6">
+                  <input type="text" class="form-control telefono-dest" placeholder="WhatsApp">
+                </div>
+                <div class="col-md-12">
+                  <input type="text" class="form-control direccion-dest" placeholder="Dirección de entrega">
+                </div>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="agregarDestinatario()">
+            <i class="fas fa-plus"></i> Agregar Parada
+          </button>
+        </div>
+        <button class="btn btn-primary btn-custom" onclick="calcularRutaMultiple()">
+          <i class="fas fa-route"></i> Calcular Ruta Completa
+        </button>
+        <div id="mapMultiple" class="map-container" style="display: none; margin-top: 1rem;"></div>
+        <div id="infoRutaMultiple" class="mt-3"></div>
+        <button class="btn btn-success btn-custom w-100 mt-3" onclick="guardarEnvioMultiple()">
+          <i class="fas fa-save"></i> Guardar Envío Múltiple y Generar Remito
+        </button>
+      </div>
+    </div>
+
+    <!-- Envíos del Día -->
+    <div id="envios-hoy" class="section">
+      <div class="card">
+        <h4><i class="fas fa-truck"></i> Envíos del Día</h4>
+        <div id="tablaEnvios"></div>
+        <button class="btn btn-secondary" onclick="imprimirEnvios()">Imprimir</button>
+      </div>
+    </div>
+
+    <!-- Historial -->
+    <div id="historial" class="section">
+      <div class="card">
+        <h4><i class="fas fa-history"></i> Historial de Envíos</h4>
+        <div class="filter-group">
+          <input type="date" id="filtroFecha" class="form-control" onchange="filtrarHistorial()">
+          <input type="text" id="filtroTexto" class="form-control" placeholder="Buscar..." oninput="filtrarHistorial()">
+        </div>
+        <div id="tablaHistorial"></div>
+      </div>
+    </div>
+
+    <!-- Clientes Frecuentes -->
+    <div id="clientes-frecuentes" class="section">
+      <div class="card">
+        <h4><i class="fas fa-users"></i> Clientes Frecuentes</h4>
+        <p class="text-muted">Guarda y selecciona rápidamente tus clientes habituales.</p>
+        <div class="bg-light p-3 rounded mb-4">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Nombre del Cliente</label>
+              <input type="text" id="nombreClienteFrecuente" class="form-control" placeholder="Ej: Laura Martínez">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Dirección</label>
+              <input type="text" id="direccionClienteFrecuente" class="form-control" placeholder="Ej: Av. Mitre 1234">
+            </div>
+          </div>
+          <div class="mt-3">
+            <button class="btn btn-primary btn-custom" onclick="agregarClienteFrecuente()">
+              <i class="fas fa-plus"></i> Agregar Cliente
+            </button>
+          </div>
+        </div>
+        <div id="listaClientesFrecuentes">
+          <p class="text-muted">Cargando clientes...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Configuración -->
+    <div id="configuracion" class="section">
+      <div class="card">
+        <h4><i class="fas fa-cog"></i> Configuración</h4>
+
+        <!-- Configuración Envíos Locales -->
+        <div class="mb-4">
+          <h5>Envíos Locales</h5>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Precio Base ($)</label>
+              <input type="number" id="precioBase" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Precio por km ($)</label>
+              <input type="number" id="precioPorKm" class="form-control">
+            </div>
+          </div>
+          <div class="mt-2">
+            <p><strong>Precios actuales:</strong> <span id="valoresActuales">Cargando...</span></p>
+          </div>
+        </div>
+
+        <!-- Configuración Envíos al Interior -->
+        <div class="mb-4">
+          <h5>Envíos al Interior</h5>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Pequeño (hasta 2kg)</label>
+              <input type="number" id="interiorPequeno" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Mediano (hasta 10kg)</label>
+              <input type="number" id="interiorMediano" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Grande (hasta 25kg)</label>
+              <input type="number" id="interiorGrande" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Especial (+25kg o frágil)</label>
+              <input type="number" id="interiorEspecial" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Precio por km extra ($)</label>
+              <input type="number" id="interiorPorKmExtra" class="form-control">
+            </div>
+          </div>
+          <div class="mt-2">
+            <p><strong>Precios actuales interior:</strong> <span id="valoresInterior">Cargando...</span></p>
+          </div>
+        </div>
+
+        <button class="btn btn-primary mt-3" onclick="guardarConfiguracion()">Guardar</button>
+      </div>
+    </div>
+
+    <!-- Envíos al Interior -->
+    <div id="envios-interior" class="section">
+      <div class="card">
+        <h4><i class="fas fa-truck-moving"></i> Envíos al Interior</h4>
+        <p class="text-muted">Envíos a todo Santa Cruz y Argentina. Calcula por código postal.</p>
+        
+        <div class="bg-light p-3 rounded mb-4">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Código Postal de Origen</label>
+              <input type="text" id="cpOrigen" class="form-control" placeholder="Ej: 9400 (Río Gallegos)" value="9400">
+              <small id="ciudadOrigen" class="text-muted"></small>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Código Postal de Destino</label>
+              <input type="text" id="cpDestino" class="form-control" placeholder="Ej: 9000 (Comodoro)">
+              <small id="ciudadDestino" class="text-muted"></small>
+            </div>
+          </div>
+          <div class="row g-3 mt-3">
+            <div class="col-md-6">
+              <label class="form-label">Tipo de Paquete</label>
+              <select id="tipoPaquete" class="form-select">
+                <option value="pequeno">Pequeño (hasta 2kg)</option>
+                <option value="mediano">Mediano (hasta 10kg)</option>
+                <option value="grande">Grande (hasta 25kg)</option>
+                <option value="especial">Especial (+25kg o frágil)</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Nombre del Destinatario</label>
+              <input type="text" id="nombreDestinatarioInterior" class="form-control" placeholder="Nombre completo">
+            </div>
+          </div>
+          <div class="row g-3 mt-3">
+            <div class="col-md-6">
+              <label class="form-label">Teléfono del Destinatario</label>
+              <input type="text" id="telefonoDestinatarioInterior" class="form-control" placeholder="Ej: 2966 123456">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Dirección de Entrega</label>
+              <input type="text" id="direccionEntregaInterior" class="form-control" placeholder="Calle, número, localidad">
+            </div>
+          </div>
+          <div class="row g-3 mt-3">
+            <div class="col-md-6">
+              <label class="form-label">Remitente</label>
+              <input type="text" id="remitenteInterior" class="form-control" placeholder="Nombre del remitente">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Teléfono Remitente</label>
+              <input type="text" id="numeroRemitenteInterior" class="form-control" placeholder="Ej: 2966 789012">
+            </div>
+          </div>
+          <div class="mt-3">
+            <label class="form-label">Descripción del Paquete</label>
+            <input type="text" id="descripcionPaqueteInterior" class="form-control" placeholder="Ej: Documentos, caja con libros">
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between">
+          <button class="btn btn-primary btn-custom" onclick="calcularEnvioInterior()">
+            <i class="fas fa-route"></i> Calcular Ruta y Precio
+          </button>
+          <div id="precio-envio-interior" class="fs-5 fw-bold text-danger"></div>
+        </div>
+
+        <div id="mapInterior" class="map-container" style="display: none; margin-top: 1rem;"></div>
+
+        <div class="mt-4">
+          <button class="btn btn-success btn-custom w-100" onclick="guardarEnvioInterior()">
+            <i class="fas fa-save"></i> Guardar Envío y Generar Remito
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Botón de Modo Oscuro -->
+  <button id="darkModeToggle" class="btn-dark-mode" title="Cambiar modo">
+    <i class="fas fa-moon"></i>
+  </button>
+
+  <!-- Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB2cCuM1597-eFvE2l5Y6G9XWJuala8tM0&libraries=places,geometry"></script>
+
+  <script>
+    // === CONFIGURACIÓN DE FIREBASE (NUEVA BASE DE DATOS) ===
+    const firebaseConfig = {
+      apiKey: "AIzaSyDuCSCg7sbVX57ktB3e4txvrWVhJ5uGGAQ",
+      authDomain: "speedy-paq.firebaseapp.com",
+      projectId: "speedy-paq",
+      storageBucket: "speedy-paq.firebasestorage.app",
+      messagingSenderId: "935884613593",
+      appId: "1:935884613593:web:acf95449e6c9a583c15bc8"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    let precioBase = 2000;
+    let precioPorKm = 500;
+    let ultimoEnvioGuardado = null;
+    window.rutaData = null;
+    let destinatarioCount = 1;
+
+    // === CONFIGURACIÓN PARA ENVÍOS AL INTERIOR ===
+    let preciosInterior = {
+      pequeno: 3000,
+      mediano: 5000,
+      grande: 8000,
+      especial: 12000,
+      porKmExtra: 30
+    };
+
+    // Cambiar sección
+    function cambiarSeccion(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(id)?.classList.add('active');
+      document.querySelectorAll('[data-section]').forEach(a => a.classList.remove('active'));
+      document.querySelector(`[data-section="${id}"]`)?.classList.add('active');
+    }
+
+    document.querySelectorAll('.sidebar a[data-section]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        cambiarSeccion(a.dataset.section);
+      });
+    });
+
+    // Reloj
+    function actualizarReloj() {
+      const ahora = new Date();
+      const opcionesFecha = { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' };
+      const fechaFormateada = ahora.toLocaleDateString('es-ES', opcionesFecha);
+      document.getElementById("fecha-actual").textContent = fechaFormateada;
+      document.getElementById("hora-actual").textContent = ahora.toLocaleTimeString('es-ES');
+    }
+    setInterval(actualizarReloj, 1000);
+    actualizarReloj();
+
+    // Autocompletado
+    function initAutocomplete() {
+      ["direccionRetiro", "direccionEntrega", "direccionRetiroMulti"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) new google.maps.places.Autocomplete(el, {
+          componentRestrictions: { country: 'ar' },
+          types: ['address'],
+          fields: ['formatted_address', 'geometry']
+        });
+      });
+      document.querySelectorAll(".direccion-dest").forEach(el => {
+        new google.maps.places.Autocomplete(el, {
+          componentRestrictions: { country: 'ar' },
+          types: ['address'],
+          fields: ['formatted_address', 'geometry']
+        });
+      });
+    }
+
+    // Cargar configuración
+    async function cargarConfiguracion() {
+      try {
+        const docPrecios = await db.collection("config").doc("precios").get();
+        if (docPrecios.exists) {
+          const data = docPrecios.data();
+          precioBase = data.precioBase || 2000;
+          precioPorKm = data.precioPorKm || 500;
+        }
+        document.getElementById("precioBase").value = precioBase;
+        document.getElementById("precioPorKm").value = precioPorKm;
+        actualizarValoresActuales();
+
+        const docInterior = await db.collection("config").doc("interior").get();
+        if (docInterior.exists) {
+          const data = docInterior.data();
+          preciosInterior = { ...preciosInterior, ...data };
+        }
+        document.getElementById("interiorPequeno").value = preciosInterior.pequeno;
+        document.getElementById("interiorMediano").value = preciosInterior.mediano;
+        document.getElementById("interiorGrande").value = preciosInterior.grande;
+        document.getElementById("interiorEspecial").value = preciosInterior.especial;
+        document.getElementById("interiorPorKmExtra").value = preciosInterior.porKmExtra;
+        actualizarValoresInterior();
+
+      } catch (error) {
+        console.error("Error al cargar configuración:", error);
+      }
+    }
+
+    function actualizarValoresActuales() {
+      document.getElementById("valoresActuales").textContent = `Base: $${precioBase}, por km: $${precioPorKm}`;
+    }
+
+    function actualizarValoresInterior() {
+      document.getElementById("valoresInterior").textContent = 
+        `Pequeño: $${preciosInterior.pequeno}, Mediano: $${preciosInterior.mediano}, Km extra: $${preciosInterior.porKmExtra}`;
+    }
+
+    // Guardar configuración
+    async function guardarConfiguracion() {
+      const nuevoBase = parseFloat(document.getElementById("precioBase").value);
+      const nuevoKm = parseFloat(document.getElementById("precioPorKm").value);
+      const nuevoPequeno = parseFloat(document.getElementById("interiorPequeno").value);
+      const nuevoMediano = parseFloat(document.getElementById("interiorMediano").value);
+      const nuevoGrande = parseFloat(document.getElementById("interiorGrande").value);
+      const nuevoEspecial = parseFloat(document.getElementById("interiorEspecial").value);
+      const nuevoPorKmExtra = parseFloat(document.getElementById("interiorPorKmExtra").value);
+
+      if (isNaN(nuevoBase) || isNaN(nuevoKm)) {
+        alert("Ingresa valores numéricos válidos para precios locales.");
+        return;
+      }
+      if (isNaN(nuevoPequeno) || isNaN(nuevoMediano) || isNaN(nuevoPorKmExtra)) {
+        alert("Ingresa valores numéricos válidos para precios del interior.");
+        return;
+      }
+
+      try {
+        await db.collection("config").doc("precios").set({ 
+          precioBase: nuevoBase, 
+          precioPorKm: nuevoKm 
+        });
+        precioBase = nuevoBase;
+        precioPorKm = nuevoKm;
+        actualizarValoresActuales();
+
+        await db.collection("config").doc("interior").set(preciosInterior);
+        preciosInterior = {
+          pequeno: nuevoPequeno,
+          mediano: nuevoMediano,
+          grande: nuevoGrande,
+          especial: nuevoEspecial,
+          porKmExtra: nuevoPorKmExtra
+        };
+        actualizarValoresInterior();
+
+        alert("✅ Configuración guardada.");
+      } catch (error) {
+        alert("❌ Error al guardar.");
+      }
+    }
+
+    // Mostrar ciudad por CP
+    async function mostrarCiudadPorCP(cp, idElemento) {
+      if (!cp || cp.length < 4) return;
+      const geocoder = new google.maps.Geocoder();
+      try {
+        const results = await new Promise((resolve, reject) => {
+          geocoder.geocode({ address: `${cp}, Argentina` }, (results, status) => {
+            if (status === 'OK') resolve(results);
+            else reject(status);
+          });
+        });
+        const ciudad = results[0].address_components.find(c => c.types.includes('locality'))?.long_name || 
+                       results[0].address_components.find(c => c.types.includes('administrative_area_level_2'))?.long_name ||
+                       "Ciudad no encontrada";
+        document.getElementById(idElemento).textContent = `(${ciudad})`;
+      } catch (error) {
+        document.getElementById(idElemento).textContent = "(Ciudad no encontrada)";
+      }
+    }
+
+    // Escuchar cambios en CP
+    document.getElementById("cpOrigen").addEventListener("blur", function() {
+      mostrarCiudadPorCP(this.value, "ciudadOrigen");
+    });
+    document.getElementById("cpDestino").addEventListener("blur", function() {
+      mostrarCiudadPorCP(this.value, "ciudadDestino");
+    });
+
+    // Calcular envío simple
+    async function calcularEnvio() {
+      const retiro = document.getElementById("direccionRetiro").value;
+      const entrega = document.getElementById("direccionEntrega").value;
+      if (!retiro || !entrega) {
+        alert("Completa ambas direcciones.");
+        return;
+      }
+
+      const directionsService = new google.maps.DirectionsService();
+      directionsService.route({
+        origin: retiro,
+        destination: entrega,
+        travelMode: 'DRIVING',
+        region: 'ar'
+      }, (result, status) => {
+        if (status === 'OK') {
+          const km = result.routes[0].legs[0].distance.value / 1000;
+          const precio = precioBase + Math.ceil(km) * precioPorKm;
+          window.precioEnvio = precio;
+          document.getElementById("precio-envio").innerHTML = `🚚 $${precio} (${km.toFixed(2)} km)`;
+
+          document.getElementById("map").style.display = "block";
+          const map = new google.maps.Map(document.getElementById("map"), {
+            zoom: 13,
+            center: { lat: -51.6213, lng: -69.2198 },
+            mapTypeId: 'roadmap'
+          });
+          const directionsRenderer = new google.maps.DirectionsRenderer({
+            map,
+            polylineOptions: { strokeColor: '#D32F2F', strokeWeight: 6 }
+          });
+          directionsRenderer.setDirections(result);
+        } else {
+          alert("Error al calcular ruta: " + status);
+        }
+      });
+    }
+
+    // Generar código de remito
+    async function generarCodigoRemito() {
+      try {
+        const snapshot = await db.collection("paqueteria").orderBy("fecha", "desc").limit(1).get();
+        let nuevoNumero = 1;
+        if (!snapshot.empty) {
+          const ultimo = snapshot.docs[0].data().codigo_remito;
+          if (ultimo) {
+            const num = parseInt(ultimo.replace(/[^0-9]/g, '')) + 1;
+            nuevoNumero = num;
+          }
+        }
+        return `SPD-${String(nuevoNumero).padStart(7, '0').replace(/(\d{3})(\d{4})/, '$1-$2')}`;
+      } catch (error) {
+        return `SPD-${Math.floor(1000000 + Math.random() * 9000000)}`;
+      }
+    }
+
+    // === REMITO PROFESIONAL ===
+    function generarPDF(data) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF('p', 'mm', 'a5');
+      
+      // Logo
+      const logoURL = "https://speedyexpressrg.com/wp-content/uploads/2024/10/logo-png.png";
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = logoURL;
+
+      img.onload = function () {
+        doc.addImage(img, "PNG", 140, 10, 50, 18);
+        doc.setFontSize(18);
+        doc.setTextColor(211, 47, 47);
+        doc.text("Speedy PAQ - Remito Oficial", 15, 30);
+        doc.setDrawColor(211, 47, 47);
+        doc.line(15, 34, 190, 34);
+        doc.setFontSize(12);
+        doc.setTextColor(0, 0, 0);
+        doc.text(`Código: ${data.codigo_remito}`, 15, 45);
+        doc.text(`Fecha: ${data.fecha}`, 100, 45);
+        doc.line(15, 50, 190, 50);
+        doc.setFontSize(13);
+        doc.text("Remitente", 15, 60);
+        doc.setFontSize(11);
+        doc.text(`Nombre: ${data.remitente}`, 15, 70);
+        doc.text(`Teléfono: ${data.numero_remitente}`, 15, 76);
+        doc.text(`Retiro: ${data.direccion_retiro}`, 15, 82);
+        doc.line(15, 88, 190, 88);
+        doc.setFontSize(13);
+        doc.text("Destinatario", 15, 98);
+        doc.setFontSize(11);
+        
+        if (data.tipo === "interior") {
+          doc.text(`Nombre: ${data.nombre}`, 15, 108);
+          doc.text(`WhatsApp: ${data.telefono}`, 15, 114);
+          doc.text(`Entrega: ${data.direccion_entrega}`, 15, 120);
+          doc.text(`Tipo de Paquete: ${data.tipo_paquete}`, 15, 126);
+          doc.text(`CP Origen: ${data.cp_origen}`, 15, 132);
+          doc.text(`CP Destino: ${data.cp_destino}`, 15, 138);
+        } else if (data.tipo === "simple") {
+          doc.text(`Nombre: ${data.nombre}`, 15, 108);
+          doc.text(`WhatsApp: ${data.telefono}`, 15, 114);
+          doc.text(`Entrega: ${data.direccion_entrega}`, 15, 120);
+        } else if (data.tipo === "multiple") {
+          doc.text(`(${data.destinatarios.length} paradas)`, 15, 108);
+          doc.text(`Repartidor: ${data.repartidor}`, 15, 114);
+          // Mostrar todas las paradas
+          let y = 120;
+          data.destinatarios.forEach((dest, i) => {
+            doc.setFontSize(10);
+            doc.text(`${i+1}. ${dest.nombre} - ${dest.telefono} - ${dest.direccion}`, 15, y);
+            y += 6;
+            if (y > 180) return;
+          });
+        }
+
+        doc.setFontSize(13);
+        doc.text("Paquete", 15, 160);
+        doc.setFontSize(11);
+        const lines = doc.splitTextToSize(data.descripcion_paquete || "No especificado", 160);
+        doc.text(lines, 15, 165);
+
+        doc.setFontSize(13);
+        doc.setTextColor(211, 47, 47);
+        doc.text("Total", 100, 180);
+        doc.setFontSize(11);
+        doc.setTextColor(0, 0, 0);
+        doc.text(`Envío: $${data.precio_envio || 0}`, 100, 185);
+        if (data.costo_servicio) {
+          doc.text(`Adicional: $${data.costo_servicio || 0}`, 100, 190);
+        }
+        doc.setDrawColor(211, 47, 47);
+        doc.line(100, 192, 190, 192);
+        doc.setFontSize(13);
+        doc.setTextColor(211, 47, 47);
+        doc.text(`TOTAL: $${data.total || data.precio_envio}`, 100, 197);
+
+        doc.setDrawColor(200, 200, 200);
+        doc.line(15, 202, 190, 202);
+        doc.setFontSize(9);
+        doc.setTextColor(100, 100, 100);
+        doc.text("Gracias por elegir Speedy PAQ", 15, 207);
+        doc.text("www.speedyexpressrg.com | Tel: 2966-533422", 15, 212);
+
+        doc.save(`Remito_${data.codigo_remito}.pdf`);
+      };
+
+      img.onerror = function () {
+        // Fallback sin logo
+        doc.setFontSize(18);
+        doc.setTextColor(211, 47, 47);
+        doc.text("Speedy PAQ - Remito Oficial", 15, 30);
+        doc.setDrawColor(211, 47, 47);
+        doc.line(15, 34, 190, 34);
+        doc.setFontSize(12);
+        doc.setTextColor(0, 0, 0);
+        doc.text(`Código: ${data.codigo_remito}`, 15, 45);
+        doc.text(`Fecha: ${data.fecha}`, 100, 45);
+        doc.line(15, 50, 190, 50);
+        doc.setFontSize(13);
+        doc.text("Remitente", 15, 60);
+        doc.setFontSize(11);
+        doc.text(`Nombre: ${data.remitente}`, 15, 70);
+        doc.text(`Teléfono: ${data.numero_remitente}`, 15, 76);
+        doc.text(`Retiro: ${data.direccion_retiro}`, 15, 82);
+        doc.line(15, 88, 190, 88);
+        doc.setFontSize(13);
+        doc.text("Destinatario", 15, 98);
+        doc.setFontSize(11);
+        
+        if (data.tipo === "interior") {
+          doc.text(`Nombre: ${data.nombre}`, 15, 108);
+          doc.text(`WhatsApp: ${data.telefono}`, 15, 114);
+          doc.text(`Entrega: ${data.direccion_entrega}`, 15, 120);
+          doc.text(`Tipo de Paquete: ${data.tipo_paquete}`, 15, 126);
+          doc.text(`CP Origen: ${data.cp_origen}`, 15, 132);
+          doc.text(`CP Destino: ${data.cp_destino}`, 15, 138);
+        } else if (data.tipo === "simple") {
+          doc.text(`Nombre: ${data.nombre}`, 15, 108);
+          doc.text(`WhatsApp: ${data.telefono}`, 15, 114);
+          doc.text(`Entrega: ${data.direccion_entrega}`, 15, 120);
+        } else if (data.tipo === "multiple") {
+          doc.text(`(${data.destinatarios.length} paradas)`, 15, 108);
+          doc.text(`Repartidor: ${data.repartidor}`, 15, 114);
+          let y = 120;
+          data.destinatarios.forEach((dest, i) => {
+            doc.setFontSize(10);
+            doc.text(`${i+1}. ${dest.nombre} - ${dest.telefono} - ${dest.direccion}`, 15, y);
+            y += 6;
+            if (y > 180) return;
+          });
+        }
+
+        doc.setFontSize(13);
+        doc.text("Paquete", 15, 160);
+        doc.setFontSize(11);
+        const lines = doc.splitTextToSize(data.descripcion_paquete || "No especificado", 160);
+        doc.text(lines, 15, 165);
+
+        doc.setFontSize(13);
+        doc.setTextColor(211, 47, 47);
+        doc.text("Total", 100, 180);
+        doc.setFontSize(11);
+        doc.setTextColor(0, 0, 0);
+        doc.text(`Envío: $${data.precio_envio || 0}`, 100, 185);
+        if (data.costo_servicio) {
+          doc.text(`Adicional: $${data.costo_servicio || 0}`, 100, 190);
+        }
+        doc.setDrawColor(211, 47, 47);
+        doc.line(100, 192, 190, 192);
+        doc.setFontSize(13);
+        doc.setTextColor(211, 47, 47);
+        doc.text(`TOTAL: $${data.total || data.precio_envio}`, 100, 197);
+
+        doc.setDrawColor(200, 200, 200);
+        doc.line(15, 202, 190, 202);
+        doc.setFontSize(9);
+        doc.setTextColor(100, 100, 100);
+        doc.text("Gracias por elegir Speedy PAQ", 15, 207);
+        doc.text("www.speedyexpressrg.com | Tel: 2966-533422", 15, 212);
+
+        doc.save(`Remito_${data.codigo_remito}.pdf`);
+      };
+    }
+
+    // Guardar envío simple
+    async function guardarEnvio() {
+      const nombre = document.getElementById("nombreCliente").value.trim();
+      const telefono = document.getElementById("telefonoCliente").value.trim();
+      const retiro = document.getElementById("direccionRetiro").value.trim();
+      const entrega = document.getElementById("direccionEntrega").value.trim();
+      const repartidor = document.getElementById("repartidor").value.trim();
+      const remitente = document.getElementById("remitente").value.trim();
+      const numeroRemitente = document.getElementById("numeroRemitente").value.trim();
+      const descripcionPaquete = document.getElementById("descripcionPaquete").value.trim();
+      const costoServicio = parseFloat(document.getElementById("costoServicio").value) || 0;
+      const fecha = new Date().toISOString().split("T")[0];
+
+      if (!nombre || !telefono || !retiro || !entrega || !window.precioEnvio) {
+        alert("📝 Completa todos los campos y calcula el envío.");
+        return;
+      }
+
+      const codigoRemito = await generarCodigoRemito();
+      const total = window.precioEnvio + costoServicio;
+      const nuevoEnvio = {
+        nombre,
+        telefono,
+        direccion_retiro: retiro,
+        direccion_entrega: entrega,
+        repartidor,
+        remitente,
+        numero_remitente: numeroRemitente,
+        descripcion_paquete: descripcionPaquete,
+        precio_envio: window.precioEnvio,
+        costo_servicio: costoServicio,
+        total,
+        fecha,
+        codigo_remito: codigoRemito,
+        tipo: "simple"
+      };
+
+      try {
+        await db.collection("paqueteria").add(nuevoEnvio);
+        alert(`✅ Envío guardado 📦 Código: ${codigoRemito}`);
+        generarPDF(nuevoEnvio);
+        renderEnvios();
+        renderHistorial();
+      } catch (error) {
+        alert("❌ Error al guardar.");
+      }
+    }
+
+    // Envío múltiple
+    function agregarDestinatario() {
+      if (destinatarioCount >= 5) return alert("Máximo 5 paradas");
+      destinatarioCount++;
+      const container = document.getElementById("destinatarios-container");
+      const div = document.createElement("div");
+      div.className = "destinatario-item mb-3 p-3 border rounded bg-white";
+      div.dataset.index = destinatarioCount;
+      div.innerHTML = `
+        <button class="btn-remove-dest" onclick="eliminarDestinatario(this)">&times;</button>
+        <h6 class="text-danger">Destinatario ${destinatarioCount}</h6>
+        <div class="row g-3">
+          <div class="col-md-6"><input type="text" class="form-control nombre-dest" placeholder="Nombre"></div>
+          <div class="col-md-6"><input type="text" class="form-control telefono-dest" placeholder="WhatsApp"></div>
+          <div class="col-md-12"><input type="text" class="form-control direccion-dest" placeholder="Dirección de entrega"></div>
+        </div>`;
+      container.appendChild(div);
+      initAutocomplete();
+    }
+
+    function eliminarDestinatario(btn) {
+      if (destinatarioCount > 1) {
+        btn.parentElement.remove();
+        destinatarioCount--;
+      } else {
+        alert("Necesitas al menos un destinatario");
+      }
+    }
+
+    async function calcularRutaMultiple() {
+      const retiro = document.getElementById("direccionRetiroMulti").value;
+      const destinos = Array.from(document.querySelectorAll(".direccion-dest")).map(el => el.value);
+      if (!retiro || destinos.some(d => !d)) {
+        alert("Completa todas las direcciones");
+        return;
+      }
+
+      const waypoints = destinos.slice(0, -1).map(d => ({ location: d, stopover: true }));
+      const destination = destinos[destinos.length - 1];
+
+      const directionsService = new google.maps.DirectionsService();
+      directionsService.route({
+        origin: retiro,
+        destination,
+        waypoints,
+        travelMode: 'DRIVING'
+      }, (result, status) => {
+        if (status === 'OK') {
+          const km = result.routes[0].legs.reduce((sum, leg) => sum + leg.distance.value, 0) / 1000;
+          const duracion = result.routes[0].legs.reduce((sum, leg) => sum + leg.duration.value, 0) / 60;
+          const precio = precioBase + Math.ceil(km) * precioPorKm;
+          const costoExtra = parseFloat(document.getElementById("costoServicioMulti").value) || 0;
+          const precioTotal = precio + costoExtra;
+
+          window.rutaData = { km, duracion, precioTotal, directions: result };
+
+          document.getElementById("infoRutaMultiple").innerHTML = `
+            <strong>📏 ${km.toFixed(2)} km | ⏱️ ${Math.ceil(duracion)} min | 💵 $${precioTotal}</strong>
+          `;
+
+          document.getElementById("mapMultiple").style.display = "block";
+          const map = new google.maps.Map(document.getElementById("mapMultiple"), {
+            zoom: 12,
+            center: result.routes[0].legs[0].start_location,
+            mapTypeId: 'roadmap'
+          });
+          const directionsRenderer = new google.maps.DirectionsRenderer({
+            map,
+            polylineOptions: { strokeColor: '#D32F2F', strokeWeight: 6 }
+          });
+          directionsRenderer.setDirections(result);
+        }
+      });
+    }
+
+    async function guardarEnvioMultiple() {
+      const remitente = document.getElementById("remitenteMulti").value.trim();
+      const numeroRemitente = document.getElementById("numeroRemitenteMulti").value.trim();
+      const repartidor = document.getElementById("repartidorMulti").value.trim();
+      const costoExtra = parseFloat(document.getElementById("costoServicioMulti").value) || 0;
+      const fecha = new Date().toISOString().split("T")[0];
+      const retiro = document.getElementById("direccionRetiroMulti").value.trim();
+
+      const destinatarios = Array.from(document.querySelectorAll(".destinatario-item")).map((item, i) => ({
+        nombre: item.querySelector(".nombre-dest").value.trim(),
+        telefono: item.querySelector(".telefono-dest").value.trim(),
+        direccion: item.querySelector(".direccion-dest").value.trim()
+      })).filter(d => d.nombre && d.direccion);
+
+      if (destinatarios.length === 0 || !remitente || !retiro) {
+        alert("Completa todos los campos");
+        return;
+      }
+
+      const codigoRemito = await generarCodigoRemito();
+      const total = window.rutaData?.precioTotal || 0;
+
+      const envioMultiple = {
+        remitente,
+        numero_remitente: numeroRemitente,
+        repartidor,
+        costo_servicio: costoExtra,
+        total,
+        fecha,
+        codigo_remito: codigoRemito,
+        tipo: "multiple",
+        direccion_retiro: retiro,
+        destinatarios,
+        ruta_info: {
+          km: window.rutaData?.km,
+          duracion: window.rutaData?.duracion
+        }
+      };
+
+      try {
+        await db.collection("paqueteria").add(envioMultiple);
+        alert(`✅ Envío múltiple guardado 📦 Código: ${codigoRemito}`);
+        generarPDF(envioMultiple);
+        renderEnvios();
+        renderHistorial();
+      } catch (error) {
+        console.error("Error al guardar múltiple:", error);
+        alert("❌ Error al guardar.");
+      }
+    }
+
+    // === ENVÍOS AL INTERIOR ===
+    async function calcularEnvioInterior() {
+      const cpOrigen = document.getElementById("cpOrigen").value.trim();
+      const cpDestino = document.getElementById("cpDestino").value.trim();
+      const tipoPaquete = document.getElementById("tipoPaquete").value;
+      const direccionEntrega = document.getElementById("direccionEntregaInterior").value.trim();
+
+      if (!cpOrigen || !cpDestino || !direccionEntrega) {
+        alert("Completa todos los campos.");
+        return;
+      }
+
+      const geocoder = new google.maps.Geocoder();
+      let origenCoords, destinoCoords;
+
+      try {
+        const resOrigen = await new Promise((resolve, reject) => {
+          geocoder.geocode({ address: `${cpOrigen}, Argentina` }, (results, status) => {
+            if (status === 'OK') resolve(results[0].geometry.location);
+            else reject(status);
+          });
+        });
+
+        const resDestino = await new Promise((resolve, reject) => {
+          geocoder.geocode({ address: `${direccionEntrega}, ${cpDestino}, Argentina` }, (results, status) => {
+            if (status === 'OK') resolve(results[0].geometry.location);
+            else reject(status);
+          });
+        });
+
+        origenCoords = resOrigen;
+        destinoCoords = resDestino;
+
+      } catch (error) {
+        alert("Error al geocodificar direcciones. Verifica los códigos postales.");
+        return;
+      }
+
+      const directionsService = new google.maps.DirectionsService();
+      directionsService.route({
+        origin: origenCoords,
+        destination: destinoCoords,
+        travelMode: 'DRIVING'
+      }, (result, status) => {
+        if (status === 'OK') {
+          const km = result.routes[0].legs[0].distance.value / 1000;
+          const base = preciosInterior[tipoPaquete];
+          const kmExtra = Math.max(0, km - 50);
+          const precio = base + (kmExtra * preciosInterior.porKmExtra);
+          window.precioEnvioInterior = Math.ceil(precio);
+
+          document.getElementById("precio-envio-interior").innerHTML = `
+            🚚 $${window.precioEnvioInterior} (${km.toFixed(1)} km)
+          `;
+
+          document.getElementById("mapInterior").style.display = "block";
+          const map = new google.maps.Map(document.getElementById("mapInterior"), {
+            zoom: 6,
+            center: result.routes[0].legs[0].start_location,
+            mapTypeId: 'roadmap'
+          });
+          const directionsRenderer = new google.maps.DirectionsRenderer({
+            map,
+            polylineOptions: { strokeColor: '#D32F2F', strokeWeight: 6 }
+          });
+          directionsRenderer.setDirections(result);
+
+        } else {
+          alert("Error al calcular ruta: " + status);
+        }
+      });
+    }
+
+    async function guardarEnvioInterior() {
+      const nombre = document.getElementById("nombreDestinatarioInterior").value.trim();
+      const telefono = document.getElementById("telefonoDestinatarioInterior").value.trim();
+      const direccionEntrega = document.getElementById("direccionEntregaInterior").value.trim();
+      const remitente = document.getElementById("remitenteInterior").value.trim();
+      const numeroRemitente = document.getElementById("numeroRemitenteInterior").value.trim();
+      const descripcionPaquete = document.getElementById("descripcionPaqueteInterior").value.trim();
+      const tipoPaquete = document.getElementById("tipoPaquete").value;
+      const cpOrigen = document.getElementById("cpOrigen").value.trim();
+      const cpDestino = document.getElementById("cpDestino").value.trim();
+      const fecha = new Date().toISOString().split("T")[0];
+
+      if (!nombre || !telefono || !direccionEntrega || !remitente || !numeroRemitente || !window.precioEnvioInterior) {
+        alert("📝 Completa todos los campos y calcula el envío.");
+        return;
+      }
+
+      const codigoRemito = await generarCodigoRemito();
+      const nuevoEnvio = {
+        nombre,
+        telefono,
+        direccion_entrega: direccionEntrega,
+        remitente,
+        numero_remitente: numeroRemitente,
+        descripcion_paquete: descripcionPaquete,
+        precio_envio: window.precioEnvioInterior,
+        tipo_paquete: tipoPaquete,
+        cp_origen: cpOrigen,
+        cp_destino: cpDestino,
+        tipo: "interior",
+        fecha,
+        codigo_remito: codigoRemito
+      };
+
+      try {
+        await db.collection("paqueteria").add(nuevoEnvio);
+        alert(`✅ Envío al interior guardado 📦 Código: ${codigoRemito}`);
+        generarPDF(nuevoEnvio);
+        renderHistorial();
+      } catch (error) {
+        alert("❌ Error al guardar.");
+      }
+    }
+
+    // === CLIENTES FRECUENTES ===
+    async function cargarClientesFrecuentes() {
+      try {
+        const snapshot = await db.collection("clientesFrecuentes").get();
+        const container = document.getElementById("listaClientesFrecuentes");
+        let html = '';
+        if (snapshot.empty) {
+          html = '<p class="text-muted">No hay clientes frecuentes guardados.</p>';
+        } else {
+          snapshot.forEach(doc => {
+            const c = doc.data();
+            html += `<div class="cliente-item">
+              <div class="cliente-info">
+                <div class="cliente-nombre">${c.nombre}</div>
+                <div class="cliente-direccion">${c.direccion}</div>
+              </div>
+              <div>
+                <button class="btn btn-sm btn-outline-success btn-accion" onclick="usarClienteFrecuente('${c.nombre}', '${c.direccion.replace(/'/g, "\\'")}')"><i class="fas fa-check"></i> Usar</button>
+                <button class="btn btn-sm btn-outline-danger btn-accion" onclick="eliminarClienteFrecuente('${doc.id}')"><i class="fas fa-trash"></i></button>
+              </div>
+            </div>`;
+          });
+        }
+        container.innerHTML = html;
+      } catch (error) {
+        console.error("Error al cargar clientes frecuentes:", error);
+        container.innerHTML = '<p class="text-danger">Error al cargar clientes.</p>';
+      }
+    }
+
+    async function agregarClienteFrecuente() {
+      const nombre = document.getElementById("nombreClienteFrecuente").value.trim();
+      const direccion = document.getElementById("direccionClienteFrecuente").value.trim();
+      if (!nombre || !direccion) {
+        alert("⚠️ Completa ambos campos.");
+        return;
+      }
+      try {
+        await db.collection("clientesFrecuentes").add({ nombre, direccion, fecha: new Date() });
+        document.getElementById("nombreClienteFrecuente").value = "";
+        document.getElementById("direccionClienteFrecuente").value = "";
+        cargarClientesFrecuentes();
+        initAutocomplete();
+        alert(`✅ Cliente "${nombre}" agregado.`);
+      } catch (error) {
+        alert("❌ Error al guardar.");
+      }
+    }
+
+    function usarClienteFrecuente(nombre, direccion) {
+      document.getElementById("nombreCliente").value = nombre;
+      document.getElementById("direccionEntrega").value = direccion;
+      initAutocomplete();
+      cambiarSeccion("cargar-envio");
+    }
+
+    async function eliminarClienteFrecuente(id) {
+      if (confirm("¿Eliminar este cliente?")) {
+        try {
+          await db.collection("clientesFrecuentes").doc(id).delete();
+          cargarClientesFrecuentes();
+        } catch (error) {
+          alert("❌ Error al eliminar.");
+        }
+      }
+    }
+
+    // Envíos del día
+    async function renderEnvios() {
+      const fecha = new Date().toISOString().split("T")[0];
+      try {
+        const snapshot = await db.collection("paqueteria").where("fecha", "==", fecha).get();
+        let total = 0;
+        let html = `<table class='table table-hover'><thead><tr><th>Código</th><th>Destinatario</th><th>Teléfono</th><th>Entrega</th><th>Repartidor</th><th>Precio</th></tr></thead><tbody>`;
+        snapshot.forEach(doc => {
+          const p = doc.data();
+          total += p.total || p.precio_envio;
+          html += `<tr>
+            <td><strong>${p.codigo_remito}</strong></td>
+            <td>${p.nombre || `(${p.destinatarios?.length} paradas)`}</td>
+            <td>${p.telefono || p.numero_remitente}</td>
+            <td>${p.direccion_entrega ? p.direccion_entrega.substring(0, 20) + "..." : "Múltiple"}</td>
+            <td>${p.repartidor}</td>
+            <td>$${p.total || p.precio_envio}</td>
+          </tr>`;
+        });
+        html += `</tbody></table><p><strong>Total del día: $${total}</strong></p>`;
+        document.getElementById("tablaEnvios").innerHTML = html;
+      } catch (error) {
+        document.getElementById("tablaEnvios").innerHTML = "<p>Error al cargar envíos.</p>";
+      }
+    }
+
+    // Historial
+    async function renderHistorial() {
+      try {
+        const snapshot = await db.collection("paqueteria").orderBy("fecha", "desc").get();
+        let html = `<table class='table table-hover'><thead><tr><th>Código</th><th>Fecha</th><th>Destinatario</th><th>Entrega</th><th>Precio</th><th>Acción</th></tr></thead><tbody>`;
+        snapshot.forEach(doc => {
+          const p = doc.data();
+          let destinatarioInfo = p.nombre || "";
+          if (p.tipo === "interior") {
+            destinatarioInfo = `${p.nombre} (Interior)`;
+          } else if (p.tipo === "multiple") {
+            destinatarioInfo = `(${p.destinatarios.length} paradas)`;
+          }
+          html += `<tr>
+            <td><strong>${p.codigo_remito}</strong></td>
+            <td>${p.fecha}</td>
+            <td>${destinatarioInfo}</td>
+            <td>${p.direccion_entrega ? p.direccion_entrega.substring(0, 25) + "..." : "Múltiple"}</td>
+            <td>$${p.precio_envio}</td>
+            <td><button class="btn btn-sm btn-print" onclick="reimprimir('${btoa(JSON.stringify(p))}')"><i class="fas fa-print"></i></button></td>
+          </tr>`;
+        });
+        html += `</tbody></table>`;
+        document.getElementById("tablaHistorial").innerHTML = html;
+      } catch (error) {
+        document.getElementById("tablaHistorial").innerHTML = "<p>Error al cargar historial.</p>";
+      }
+    }
+
+    function reimprimir(dataStr) {
+      const data = JSON.parse(atob(dataStr));
+      generarPDF(data);
+    }
+
+    // Filtrar historial
+    function filtrarHistorial() {
+      const fecha = document.getElementById("filtroFecha").value;
+      const texto = document.getElementById("filtroTexto").value.toLowerCase();
+      document.querySelectorAll("#tablaHistorial tbody tr").forEach(fila => {
+        const fechaCelda = fila.cells[1].innerText;
+        const nombreCelda = fila.cells[2].innerText.toLowerCase();
+        const coincideFecha = !fecha || fechaCelda.includes(fecha);
+        const coincideTexto = !texto || nombreCelda.includes(texto);
+        fila.style.display = coincideFecha && coincideTexto ? "" : "none";
+      });
+    }
+
+    // Impresión
+    function imprimirEnvios() {
+      const contenido = document.getElementById("tablaEnvios").innerHTML;
+      const ventana = window.open('', '_blank');
+      ventana.document.write(`<html><head><title>Imprimir</title><style>body { font-family: Arial; padding: 20px; } table { width: 100%; border-collapse: collapse; } th, td { padding: 8px; text-align: left; border-bottom: 1px solid #ddd; }</style></head><body>${contenido}</body></html>`);
+      ventana.document.close();
+      ventana.print();
+    }
+
+    // Modo oscuro
+    const darkModeToggle = document.getElementById('darkModeToggle');
+    const icon = darkModeToggle.querySelector('i');
+    darkModeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      if (document.body.classList.contains('dark-mode')) {
+        icon.className = 'fas fa-sun';
+        localStorage.setItem('darkMode', 'enabled');
+      } else {
+        icon.className = 'fas fa-moon';
+        localStorage.setItem('darkMode', 'disabled');
+      }
+    });
+
+    if (localStorage.getItem('darkMode') === 'enabled') {
+      document.body.classList.add('dark-mode');
+      icon.className = 'fas fa-sun';
+    }
+
+    // Login
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        document.getElementById("loginModal").style.display = "none";
+        cargarConfiguracion();
+        renderEnvios();
+        renderHistorial();
+        cargarClientesFrecuentes();
+        initAutocomplete();
+      } else {
+        document.getElementById("loginModal").style.display = "flex";
+      }
+    });
+
+    async function login() {
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPassword").value;
+      if (!email || !password) return alert("Completa ambos campos");
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+        alert("✅ Bienvenido a Speedy PAQ");
+      } catch (error) {
+        alert("❌ " + error.message);
+      }
+    }
+
+    function logout() {
+      if (confirm("¿Cerrar sesión?")) {
+        auth.signOut();
+        document.getElementById("loginModal").style.display = "flex";
+      }
+    }
+
+    // Atajos
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'F1') { cambiarSeccion('cargar-envio'); e.preventDefault(); }
+      if (e.key === 'F2') { cambiarSeccion('envio-paradas'); e.preventDefault(); }
+      if (e.key === 'F3') { cambiarSeccion('envios-hoy'); e.preventDefault(); }
+      if (e.key === 'F4') { cambiarSeccion('historial'); e.preventDefault(); }
+      if (e.key === 'F7') { cambiarSeccion('clientes-frecuentes'); e.preventDefault(); }
+      if (e.key === 'F8') { cambiarSeccion('envios-interior'); e.preventDefault(); }
+    });
+
+    // Inicialización
+    window.onload = () => {
+      cargarConfiguracion();
+      renderEnvios();
+      renderHistorial();
+      cargarClientesFrecuentes();
+      initAutocomplete();
+    };
+  </script>
+</body>
+</html>
